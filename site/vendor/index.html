@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171e">
+<meta name="robots" content="noindex,nofollow">
+<title>Qvanto Vendor Studio — Seller Command Center</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script src="/error-tracker.js" defer></script>
+<link rel="stylesheet" href="/vendor/vendor.css">
+<link rel="stylesheet" href="/panel-charts.css">
+</head>
+<body>
+<div id="loginView" class="login-shell" hidden>
+  <section class="login-visual" aria-label="Qvanto Vendor Studio">
+    <div class="login-brand">QVANTO<span>.</span> <em>VENDOR</em></div>
+    <div class="login-copy">
+      <span class="eyebrow">Seller Command Center</span>
+      <h1>Your storefront.<br>Your growth.</h1>
+      <p>Manage your catalogue, stock, orders and settlements from one beautifully focused vendor workspace.</p>
+      <ul class="login-points">
+        <li><i aria-hidden="true">✓</i> Publish and manage your product catalogue</li>
+        <li><i aria-hidden="true">✓</i> Track stock, fulfilment and customer returns</li>
+        <li><i aria-hidden="true">✓</i> Monitor payables, staff and store settings</li>
+      </ul>
+    </div>
+    <div class="login-foot">Qvanto · Premium multi-vendor marketplace · India</div>
+  </section>
+  <section class="login-panel">
+    <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+      <div class="login-card-brand">QVANTO<small>.</small> <span style="font-size:10px;letter-spacing:.12em;color:var(--gold-dark);border:1px solid var(--line);border-radius:4px;padding:2px 5px;vertical-align:middle;margin-left:4px">VENDOR</span></div>
+      <h2>Seller sign in</h2>
+      <p class="muted">Authorized vendor team members only. Activity is audit logged.</p>
+      <div class="field">
+        <label for="vendorEmail">Work email</label>
+        <input id="vendorEmail" name="email" type="email" autocomplete="username" placeholder="vendor@qvanto.com" required>
+      </div>
+      <div class="field">
+        <label for="vendorPassword">Password</label>
+        <input id="vendorPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      </div>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <button id="loginBtn" class="btn primary lg full" type="submit">Sign in to Vendor Studio</button>
+      <div class="login-meta">
+        <span>Protected seller area</span>
+        <a href="/" target="_blank" rel="noopener">Open storefront ↗</a>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div id="appView" class="app-shell" hidden>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileNav()"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Vendor navigation"></aside>
+  <div class="main-shell">
+    <header id="topbar" class="topbar"></header>
+    <main id="content" class="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-stack" role="status" aria-live="polite"></div>
+<script src="/panel-charts.js" defer></script>
+<script src="/panel-export.js" defer></script>
+<script src="/vendor/vendor.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10171e"><title>Sign in · Qvanto</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script src="/error-tracker.js" defer></script><link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<header class="auth-header"><a class="logo" href="/">QVANTO<span>.</span></a><nav aria-label="Authentication"><a href="/">Storefront</a><a href="/login/" aria-current="page">Login</a><a href="/register/">Register</a></nav><button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Toggle dark mode">Theme</button></header>
+<div class="crumbs"><a href="/">Home</a> / Login</div>
+<main class="auth-wrap">
+  <section class="auth-visual" aria-label="Qvanto">
+    <div class="kicker">Qvanto Marketplace</div>
+    <h2>More Than Shopping,<br>It’s a Lifestyle.</h2>
+    <p>Sign in to track orders, manage returns, use rewards and check out securely with saved addresses.</p>
+  </section>
+  <section class="auth-shell">
+    <div class="auth-card">
+      <div id="alreadyBox" hidden class="signed-in">
+        <h1>Already signed in</h1>
+        <p class="sub" id="alreadyWho"></p>
+        <div class="actions-stack"><a class="btn gold" id="continueBtn" href="/">Continue shopping</a><button type="button" class="btn ghost" id="signOutBtn">Sign out</button></div>
+      </div>
+      <div id="authBox">
+        <h1>Welcome back</h1>
+        <p class="sub">Sign in with email &amp; password or a one-time password on your mobile.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Login methods">
+          <button type="button" class="auth-tab active" id="tabPassword" role="tab" aria-selected="true" onclick="setTab('password')">Email &amp; Password</button>
+          <button type="button" class="auth-tab" id="tabOtp" role="tab" aria-selected="false" onclick="setTab('otp')">Mobile OTP</button>
+        </div>
+        <form id="passwordPane" onsubmit="submitLogin(event)" novalidate>
+          <div class="field"><label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="lPass">Password</label><input id="lPass" type="password" autocomplete="current-password" placeholder="Your password" required></div>
+          <button class="btn gold" id="loginBtn" type="submit">Sign in</button>
+          <p class="err" id="lMsg" role="alert"></p>
+        </form>
+        <div id="otpPane" hidden>
+          <div class="field"><label for="lMobile">Mobile number</label><input id="lMobile" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile number"></div>
+          <div id="otpSentBox" hidden>
+            <div class="notice" id="otpNotice" role="status"></div>
+            <div class="field"><label for="lOtp">Enter OTP</label><input id="lOtp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit OTP"></div>
+            <div class="field"><label for="lOtpName">Your name (only for new users)</label><input id="lOtpName" autocomplete="name" placeholder="Enter name to register with this mobile"><span class="hint">New to Qvanto? Enter your name above and we will create your account after OTP verification. Existing users can leave it blank.</span></div>
+            <div class="actions-stack"><button class="btn gold" id="verifyBtn" type="button" onclick="verifyOtp()">Verify OTP &amp; Login</button><button class="btn ghost" type="button" onclick="sendOtp()">Resend code</button></div>
+          </div>
+          <div id="otpStartBox"><p class="hint" style="margin:0 0 14px">Login or register using your mobile number and a one-time password. New users can register instantly by entering their name after the OTP is sent.</p><button class="btn gold" type="button" id="sendBtn" onclick="sendOtp()">Send OTP</button></div>
+          <p class="err" id="lOtpMsg" role="alert"></p>
+        </div>
+        <div id="mfaPane" hidden>
+          <h1 style="font-size:22px">Two-factor verification</h1>
+          <p class="sub" id="mfaSub">Enter the 6-digit code from your authenticator app or a recovery code.</p>
+          <div class="field"><label for="lMfaCode">Authentication code</label><input id="lMfaCode" inputmode="text" autocomplete="one-time-code" placeholder="123456 or ABCD-1234" maxlength="12"></div>
+          <button class="btn gold" type="button" id="mfaVerifyBtn" onclick="verifyMfaLogin()">Verify &amp; sign in</button>
+          <p class="err" id="mfaErr" role="alert"></p>
+          <p class="alt"><button type="button" class="btn-link" id="mfaBackBtn" onclick="cancelMfa()">Back to sign in</button></p>
+        </div>
+        <div id="forgotPane" hidden>
+          <h1 style="font-size:22px">Forgot password</h1>
+          <p class="sub">Enter your account email and we will send reset instructions.</p>
+          <div class="field"><label for="lForgotEmail">Email</label><input id="lForgotEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+          <button class="btn gold" type="button" id="forgotBtn" onclick="sendPasswordReset()">Send reset link</button>
+          <div id="forgotDevBox" hidden class="reset-box" role="status"></div>
+          <p class="err" id="forgotMsg" role="alert"></p>
+          <p class="alt"><button type="button" class="btn-link" onclick="showAuthPane('password')">Back to sign in</button></p>
+        </div>
+        <div id="resetPane" hidden>
+          <h1 style="font-size:22px">Set a new password</h1>
+          <p class="sub">Paste your reset token or open the reset link from your email.</p>
+          <div class="field"><label for="lResetToken">Reset token</label><input id="lResetToken" autocomplete="off" placeholder="Reset token"></div>
+          <div class="field"><label for="lResetPass">New password</label><input id="lResetPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"><span class="hint">At least 8 characters with a letter and a number.</span></div>
+          <div class="field"><label for="lResetConfirm">Confirm new password</label><input id="lResetConfirm" type="password" autocomplete="new-password"></div>
+          <button class="btn gold" type="button" id="resetBtn" onclick="submitPasswordReset()">Update password</button>
+          <p class="err" id="resetMsg" role="alert"></p>
+          <p class="alt"><button type="button" class="btn-link" onclick="showAuthPane('password')">Back to sign in</button></p>
+        </div>
+        <p class="alt" id="loginLinks">New to Qvanto? <a href="/register/">Create an account</a> · <button type="button" class="btn-link" onclick="showAuthPane('forgot')">Forgot password?</button></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const API = (window.QVANTO_API_BASE != null ? window.QVANTO_API_BASE : (location.protocol === 'https:' ? location.origin : 'http://localhost:8080'));
+const $ = id => document.getElementById(id);
+let tab = 'password', otpMobile = '', otpSent = false;
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cleanMobile(v){ let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; }
+function guestToken(){ try { return localStorage.getItem('qv_guest_token') || ''; } catch (e) { return ''; } }
+function safeNext(){ try { let n = new URLSearchParams(location.search).get('next') || '/'; if (!n.startsWith('/') || n.startsWith('//')) n = '/'; n = n.replace(/^\/#\/?/, '/').replace('/#', '/'); if (n.startsWith('/login') || n.startsWith('/register')) n = '/'; return n || '/'; } catch (e) { return '/'; } }
+async function api(path, opts = {}) {
+  let res;
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 15000);
+  try { res = await fetch(API + path, { method: opts.method || 'GET', credentials: 'include', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined }); }
+  catch (e) { clearTimeout(timer); throw new Error(e && e.name === 'AbortError' ? 'Request timed out. Please try again.' : 'Cannot reach the Qvanto API. Please check that the backend is running.'); }
+  clearTimeout(timer);
+  const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) { const raw = data && typeof data === 'object' ? (data.message || data.error) : data; const err = new Error(typeof raw === 'string' && raw ? raw : 'Request failed (' + res.status + ')'); err.status = res.status; throw err; }
+  return data;
+}
+function storeAuth(d) {
+  if (!d || !d.token || !d.user) throw new Error('Unexpected login response');
+  localStorage.setItem('qv_token', d.token);
+  localStorage.removeItem('qv_refresh_token'); // refresh token is held in an HttpOnly cookie
+  localStorage.setItem('qv_user', JSON.stringify(d.user));
+  try { localStorage.removeItem('qv_guest_token'); } catch (e) {}
+  location.href = safeNext();
+}
+function setTab(t) {
+  tab = t === 'otp' ? 'otp' : 'password';
+  $('tabPassword').classList.toggle('active', tab === 'password'); $('tabPassword').setAttribute('aria-selected', String(tab === 'password'));
+  $('tabOtp').classList.toggle('active', tab === 'otp'); $('tabOtp').setAttribute('aria-selected', String(tab === 'otp'));
+  $('passwordPane').hidden = tab !== 'password'; $('otpPane').hidden = tab !== 'otp';
+  $('lMsg').textContent = ''; $('lOtpMsg').textContent = '';
+}
+let mfaToken = '';
+function showAuthPane(which) {
+  ['passwordPane','otpPane','mfaPane','forgotPane','resetPane'].forEach(id => { const el = $(id); if (el) el.hidden = true; });
+  const tabs = document.querySelector('.auth-tabs'); if (tabs) tabs.style.display = (which === 'password' || which === 'otp') ? 'flex' : 'none';
+  const alt = $('alternateLoginBox'); if (!alt) { const box = document.createElement('div'); box.id = 'alternateLoginBox'; }
+  const map = { password: 'passwordPane', otp: 'otpPane', mfa: 'mfaPane', forgot: 'forgotPane', reset: 'resetPane' };
+  const target = $(map[which] || 'passwordPane'); if (target) target.hidden = false;
+  const links = $('loginLinks'); if (links) links.hidden = !(which === 'password' || which === 'otp');
+  const authHeader = document.getElementById('authBox'); if (authHeader) { const h = authHeader.querySelector('h1'); const p = authHeader.querySelector('.sub'); const showBase = (which === 'password' || which === 'otp'); if (h) h.hidden = !showBase; if (p) p.hidden = !showBase; }
+}
+function authFormError(errEl, msg, inputEl) {
+  if (errEl) { errEl.textContent = msg || ''; errEl.setAttribute('role', 'alert'); }
+  document.querySelectorAll('[aria-invalid="true"]').forEach(x => x.removeAttribute('aria-invalid'));
+  if (inputEl) { inputEl.setAttribute('aria-invalid', 'true'); try { inputEl.focus(); } catch (e) {} }
+}
+async function submitLogin(e) {
+  e.preventDefault(); const err = $('lMsg'); const em = $('lEmail'), pw = $('lPass');
+  authFormError(err, '', null);
+  const body = { email: em.value.trim(), password: pw.value };
+  if (!body.email || !body.password) { authFormError(err, 'Enter your email and password.', !body.email ? em : pw); return; }
+  const gt = guestToken(); if (gt) body.guestToken = gt;
+  const btn = $('loginBtn'); btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    const d = await api('/api/auth/login', { method: 'POST', body });
+    if (d && d.mfaRequired) { mfaToken = d.mfaToken || ''; $('lMfaCode').value = ''; $('mfaSub').textContent = d.message || 'Enter your authenticator code.'; showAuthPane('mfa'); $('lMfaCode').focus(); btn.disabled = false; btn.textContent = 'Sign in'; return; }
+    storeAuth(d);
+  }
+  catch (e2) { authFormError(err, e2.message || 'Sign in failed.', pw); btn.disabled = false; btn.textContent = 'Sign in'; }
+}
+async function verifyMfaLogin() {
+  const err = $('mfaErr'); const codeEl = $('lMfaCode'); authFormError(err, '', null); const code = (codeEl.value || '').trim();
+  if (!mfaToken) { authFormError(err, 'Sign in again to request a new challenge.', null); return; }
+  if (!code) { authFormError(err, 'Enter your authenticator or recovery code.', codeEl); return; }
+  const btn = $('mfaVerifyBtn'); btn.disabled = true; btn.textContent = 'Verifying…';
+  try { const d = await api('/api/auth/mfa/verify-login', { method: 'POST', body: { mfaToken, code } }); storeAuth(d); }
+  catch (e) { authFormError(err, e.message || 'Verification failed', codeEl); btn.disabled = false; btn.textContent = 'Verify & sign in'; }
+}
+function cancelMfa() { mfaToken = ''; $('lPass').value = ''; showAuthPane('password'); }
+async function sendPasswordReset() {
+  const msg = $('forgotMsg'); msg.textContent = ''; const email = ($('lForgotEmail').value || '').trim();
+  if (!email || !email.includes('@')) { msg.textContent = 'Enter your account email.'; return; }
+  const btn = $('forgotBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  try {
+    const d = await api('/api/auth/forgot-password', { method: 'POST', body: { email } });
+    const box = $('forgotDevBox');
+    if (d.devResetToken) { box.hidden = false; box.innerHTML = 'Reset instructions queued via email (DEMO mode).<br><strong>Demo reset token:</strong> <code>' + esc(d.devResetToken) + '</code><br><button type="button" class="btn-link" onclick="prefillReset(\'' + esc(d.devResetToken) + '\')">Continue to reset password →</button>'; }
+    else { box.hidden = false; box.textContent = 'If an account exists for that email, reset instructions have been sent.'; }
+    msg.textContent = '';
+  } catch (e) { msg.textContent = e.message || 'Could not request password reset'; }
+  btn.disabled = false; btn.textContent = 'Send reset link';
+}
+function prefillReset(token) { $('lResetToken').value = token; $('lResetPass').value = ''; $('lResetConfirm').value = ''; $('resetMsg').textContent = ''; showAuthPane('reset'); $('lResetPass').focus(); }
+async function submitPasswordReset() {
+  const msg = $('resetMsg'); msg.textContent = ''; const token = ($('lResetToken').value || '').trim(); const pass = $('lResetPass').value || ''; const confirm = $('lResetConfirm').value || '';
+  if (!token) { msg.textContent = 'Enter your reset token.'; return; }
+  if (pass.length < 8) { msg.textContent = 'Password must be at least 8 characters.'; return; }
+  if (pass !== confirm) { msg.textContent = 'Passwords do not match.'; return; }
+  const btn = $('resetBtn'); btn.disabled = true; btn.textContent = 'Updating…';
+  try { await api('/api/auth/reset-password', { method: 'POST', body: { token, newPassword: pass } }); msg.style.color = '#2f6b47'; msg.textContent = 'Password updated. You can now sign in.'; $('lPass').value = ''; setTimeout(() => showAuthPane('password'), 700); }
+  catch (e) { msg.textContent = e.message || 'Could not reset password'; }
+  btn.disabled = false; btn.textContent = 'Update password';
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function renderOtpNotice(p) {
+  const parts = ['OTP sent to <strong>' + esc(otpMobile) + '</strong> via ' + esc(p.provider || 'SMS') + ' (' + esc(p.mode || 'DEMO') + ').'];
+  if (p.devOtp) parts.push('<strong>Demo OTP: ' + esc(p.devOtp) + '</strong>');
+  $('otpNotice').innerHTML = parts.join(' ');
+}
+async function sendOtp() {
+  const msg = $('lOtpMsg'); msg.textContent = '';
+  const mobile = cleanMobile($('lMobile').value || otpMobile);
+  if (!/^[6-9]\d{9}$/.test(mobile)) { msg.textContent = 'Enter a valid 10-digit Indian mobile number.'; return; }
+  const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Sending OTP…';
+  try {
+    const r = await api('/api/auth/otp/send', { method: 'POST', body: { mobile } });
+    otpMobile = mobile; otpSent = true; renderOtpNotice(r);
+    $('otpStartBox').hidden = true; $('otpSentBox').hidden = false; $('lOtp').focus();
+    $('sendBtn').disabled = false; $('sendBtn').textContent = 'Send OTP';
+  } catch (e) { msg.textContent = e.message || 'Could not send OTP'; btn.disabled = false; btn.textContent = 'Send OTP'; }
+}
+async function verifyOtp() {
+  const msg = $('lOtpMsg'); msg.textContent = '';
+  const otp = ($('lOtp').value || '').trim(), name = ($('lOtpName').value || '').trim();
+  if (!otpMobile) { msg.textContent = 'Request an OTP first.'; return; }
+  if (!/^\d{6}$/.test(otp)) { msg.textContent = 'Enter the 6-digit OTP.'; return; }
+  const btn = $('verifyBtn'); btn.disabled = true; btn.textContent = 'Verifying…';
+  const body = { mobile: otpMobile, otp, name }; const gt = guestToken(); if (gt) body.guestToken = gt;
+  try { const d = await api('/api/auth/otp/verify', { method: 'POST', body }); storeAuth(d); }
+  catch (e) { msg.textContent = e.message || 'OTP verification failed'; btn.disabled = false; btn.textContent = 'Verify OTP & Login'; }
+}
+function init() {
+  const params = new URLSearchParams(location.search); const rt = params.get('resetToken') || params.get('token');
+  if (rt) { $('lResetToken').value = rt; showAuthPane('reset'); }
+  const mc = $('lMfaCode'); if (mc) mc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); verifyMfaLogin(); } });
+  try {
+    const tok = localStorage.getItem('qv_token'); const usr = JSON.parse(localStorage.getItem('qv_user') || 'null');
+    if (tok && usr) {
+      $('authBox').hidden = true; $('alreadyBox').hidden = false;
+      $('alreadyWho').textContent = 'Signed in as ' + (usr.name || usr.email || 'customer') + (usr.email ? ' · ' + usr.email : '') + '.';
+      $('continueBtn').href = safeNext();
+      $('signOutBtn').onclick = () => { localStorage.removeItem('qv_token'); localStorage.removeItem('qv_refresh_token'); localStorage.removeItem('qv_user'); location.reload(); };
+    }
+  } catch (e) {}
+}
+init();
+</script>
+</body>
+</html>

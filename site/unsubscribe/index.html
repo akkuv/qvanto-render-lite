@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10171e">
+<meta name="robots" content="noindex,nofollow">
+<title>Recovery message preferences · Qvanto</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<style>
+:root{--bg:#f7f6f2;--paper:#fff;--ink:#10171e;--muted:#6f6c66;--line:#e6e2db;--gold:#b78c62;--gold-dark:#87613e;--green:#2f6b4f;--red:#b54646}
+html[data-theme="dark"]{--bg:#0f141a;--paper:#18212a;--ink:#eef1f4;--muted:#98a3ae;--line:#2c3742;--gold:#c9a077;--gold-dark:#e0ba92;--green:#5fb38a;--red:#e07a7a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--line)}
+.logo{font-weight:800;letter-spacing:1.2px;color:var(--ink);text-decoration:none;font-size:18px}.logo span{color:var(--gold)}
+header a.link{color:var(--gold-dark);font-weight:600;font-size:12px;text-decoration:none}
+main{flex:1;display:grid;place-items:center;padding:36px 18px}
+.card{width:min(520px,100%);background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(16,23,30,.08);padding:34px 32px}
+h1{font:600 28px/1.15 Georgia,"Times New Roman",serif;margin:0 0 8px;letter-spacing:-.3px}
+p{margin:0 0 12px;color:var(--muted);font-size:13px}
+.state{display:none;margin-top:14px}
+.state.show{display:block}
+.notice{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:13px 15px;font-size:13px;color:var(--ink)}
+.notice.ok{border-color:#cfe3d7;background:#e7f1eb;color:var(--green)}
+.notice.err{border-color:#f0d0d0;background:#fbeaea;color:var(--red)}
+html[data-theme="dark"] .notice.ok{background:#1a2d24;border-color:#2d5140;color:var(--green)}
+html[data-theme="dark"] .notice.err{background:#341d1d;border-color:#5a2c2c;color:var(--red)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:9px;border:1px solid transparent;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;background:var(--ink);color:#fff}
+.btn:hover{opacity:.92}.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.meta{font-size:11.5px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<header><a class="logo" href="/">QVANTO<span>.</span></a><a class="link" href="/">Storefront</a></header>
+<main>
+  <section class="card" aria-live="polite">
+    <h1>Recovery message preferences</h1>
+    <p>Confirm that you want to stop receiving Qvanto recovery reminders and offers from this link. Transactional order and delivery notifications are not affected.</p>
+    <div id="loading" class="state show"><div class="notice">Checking this unsubscribe link…</div></div>
+    <div id="confirmState" class="state">
+      <div class="notice" id="confirmText"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="confirmBtn" type="button">Unsubscribe me</button>
+        <a class="btn ghost" href="/account">Manage all preferences</a>
+      </div>
+    </div>
+    <div id="doneState" class="state"><div class="notice ok" id="doneText"></div><div style="margin-top:16px"><a class="btn ghost" href="/account">Open account preferences</a></div></div>
+    <div id="errorState" class="state"><div class="notice err" id="errorText"></div><div style="margin-top:16px"><a class="btn ghost" href="/account">Manage in your account</a></div></div>
+    <p class="meta">Only the hash of this link token is stored on our servers. Link expiry is 90 days.</p>
+  </section>
+</main>
+<script>
+(function(){
+  const API = (window.QVANTO_API_BASE != null ? window.QVANTO_API_BASE : (location.protocol === 'https:' ? location.origin : 'http://localhost:8080'));
+  const token = new URLSearchParams(location.search).get('token') || '';
+  const show = id => { document.querySelectorAll('.state').forEach(x => x.classList.remove('show')); const el = document.getElementById(id); if (el) el.classList.add('show'); };
+  const label = ch => ({ EMAIL: 'email', SMS: 'SMS', WHATSAPP: 'WhatsApp', PUSH: 'push', IN_APP: 'in-app' }[String(ch || '').toUpperCase()] || String(ch || '').toLowerCase());
+  async function loadStatus() {
+    if (!token) { document.getElementById('errorText').textContent = 'This unsubscribe link is missing its token. Open Account → Offers & reminders to manage preferences.'; show('errorState'); return; }
+    try {
+      const r = await fetch(API + '/api/recovery/unsubscribe?token=' + encodeURIComponent(token), { headers: { 'Accept': 'application/json' }, credentials: 'include' });
+      const d = await r.json();
+      if (!d.valid) {
+        document.getElementById('errorText').textContent = d.used ? 'This unsubscribe link has already been used. You can review preferences in your account.' : 'This unsubscribe link is invalid or has expired. Manage preferences in your account.';
+        show('errorState'); return;
+      }
+      document.getElementById('confirmText').textContent = 'Stop ' + label(d.channel) + ' recovery messages for this account?';
+      document.getElementById('confirmBtn').onclick = confirmUnsubscribe;
+      show('confirmState');
+    } catch (e) { document.getElementById('errorText').textContent = 'Could not reach Qvanto right now. Please try again shortly.'; show('errorState'); }
+  }
+  async function confirmUnsubscribe() {
+    const btn = document.getElementById('confirmBtn'); btn.disabled = true; btn.textContent = 'Unsubscribing…';
+    try {
+      const r = await fetch(API + '/api/recovery/unsubscribe', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, credentials: 'include', body: JSON.stringify({ token }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.message || d.error || 'Could not unsubscribe');
+      document.getElementById('doneText').textContent = (d.alreadyUnsubscribed ? 'You were already unsubscribed from ' : 'You have been unsubscribed from ') + label(d.channel) + ' recovery messages.';
+      show('doneState');
+    } catch (e) {
+      document.getElementById('errorText').textContent = e.message || 'Could not unsubscribe right now. Please try again.';
+      show('errorState');
+    }
+  }
+  loadStatus();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+/* Qvanto shared chart styles — Admin and Vendor panels. Uses the existing page CSS tokens. */
+.qv-chart-panel{min-width:0}
+.qv-chart-panel .panel-body{min-width:0}
+.qv-chart-wrap{min-width:0}
+.qv-chart-scroll{width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.qv-chart-svg{display:block;width:100%;height:auto;overflow:visible}
+.qv-grid-line{stroke:var(--line-2);stroke-width:1;vector-effect:non-scaling-stroke}
+.qv-axis-text{fill:var(--muted);font-family:var(--font-sans);font-size:10.5px;font-weight:500}
+.qv-bar-value{fill:var(--ink-2);font-weight:650}
+.qv-bar{transition:opacity .15s ease}
+.qv-bar:hover{opacity:.82}
+.qv-dot{stroke:var(--paper);stroke-width:1.5}
+.qv-chart-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11.5px;color:var(--ink-2)}
+.qv-legend-item{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.qv-legend-item b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.qv-legend-dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.qv-chart-note{margin:10px 0 0;font-size:11px;line-height:1.55;color:var(--muted)}
+.qv-chart-kpis{display:flex;align-items:flex-start;gap:22px;flex-wrap:wrap;margin-bottom:14px}
+.qv-chart-kpi{display:flex;flex-direction:column;gap:2px;min-width:92px}
+.qv-chart-kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}
+.qv-chart-kpi b{font-size:18px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.qv-chart-kpi span{font-size:10.5px;color:var(--muted)}
+.qv-chart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:130px;padding:20px 18px;text-align:center;border:1px dashed var(--line);border-radius:10px;background:var(--paper-2);color:var(--muted);font-size:11.5px;line-height:1.55}
+.qv-chart-empty b{font-size:12.5px;color:var(--ink-2);font-weight:650}
+.qv-range{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--paper-2)}
+.qv-range-btn{border:0;background:transparent;padding:5px 9px;border-radius:6px;font-size:10.5px;font-weight:650;color:var(--muted);line-height:1.2}
+.qv-range-btn:hover{color:var(--ink)}
+.qv-range-btn.active{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(16,23,30,.12)}
+.qv-hbars{display:grid;gap:11px}
+.qv-hbar-row{display:grid;grid-template-columns:minmax(92px,148px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:11.5px}
+.qv-hbar-label{color:var(--ink-2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qv-hbar-track{height:9px;border-radius:999px;background:var(--line-2);overflow:hidden;min-width:0}
+.qv-hbar-fill{height:100%;min-width:2px;border-radius:999px;transition:width .25s ease}
+.qv-hbar-value{text-align:right;font-weight:700;font-size:11.5px;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qv-hbar-value small{display:block;font-size:10px;font-weight:500;color:var(--muted);line-height:1.25}
+.legend-value .legend-share{display:block;font-size:10px;font-weight:500;color:var(--muted);line-height:1.25;text-align:right}
+.qv-chart-panel .donut-wrap{min-width:0}
+@media(max-width:620px){
+  .qv-chart-scroll .qv-chart-svg{min-width:520px}
+  .qv-hbar-row{grid-template-columns:minmax(80px,112px) minmax(0,1fr) auto;gap:8px}
+  .qv-chart-kpis{gap:14px}
+  .qv-chart-kpi{min-width:78px}
+  .qv-chart-kpi b{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .qv-bar,.qv-hbar-fill{transition:none}
+}
+@media print{
+  .qv-range{display:none}
+  .qv-chart-scroll{overflow:visible}
+  .qv-chart-scroll .qv-chart-svg{min-width:0}
+}

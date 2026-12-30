@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10171e"><title>Create account · Qvanto</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script src="/error-tracker.js" defer></script><link rel="stylesheet" href="/auth.css">
+</head>
+<body>
+<header class="auth-header"><a class="logo" href="/">QVANTO<span>.</span></a><nav aria-label="Authentication"><a href="/">Storefront</a><a href="/login/">Login</a><a href="/register/" aria-current="page">Register</a></nav><button type="button" class="theme-toggle-btn" data-theme-toggle onclick="toggleTheme()" aria-label="Toggle dark mode">Theme</button></header>
+<div class="crumbs"><a href="/">Home</a> / Register</div>
+<main class="auth-wrap">
+  <section class="auth-visual" aria-label="Qvanto">
+    <div class="kicker">Join Qvanto</div>
+    <h2>Everything you love,<br>one premium marketplace.</h2>
+    <p>Create an account with your mobile number to unlock OTP sign-in, order tracking, quick checkout, returns and rewards.</p>
+  </section>
+  <section class="auth-shell">
+    <div class="auth-card">
+      <div id="alreadyBox" hidden class="signed-in">
+        <h1>You already have an account</h1>
+        <p class="sub" id="alreadyWho"></p>
+        <div class="actions-stack"><a class="btn gold" id="continueBtn" href="/">Continue shopping</a><a class="btn ghost" href="/login/">Go to login</a></div>
+      </div>
+      <div id="registerBox">
+        <h1>Create account</h1>
+        <p class="sub">Register with your email and mobile number. You can sign in later with email + password or mobile OTP.</p>
+        <div id="successBox" class="success" hidden role="status"></div>
+        <form id="registerForm" onsubmit="submitRegister(event)" novalidate>
+          <div class="field"><label>Account type</label><div style="display:flex;gap:14px;flex-wrap:wrap;padding:6px 0"><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="radio" name="rRole" id="rRoleCustomer" value="customer" checked onchange="toggleVendorFields()"> Customer</label><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="radio" name="rRole" id="rRoleVendor" value="vendor" onchange="toggleVendorFields()"> Vendor / Seller</label></div><span class="hint">Vendor accounts are reviewed by Qvanto admin before products go live.</span></div>
+          <div id="vendorFields" hidden>
+            <div class="field"><label for="rBusiness">Business / store name</label><input id="rBusiness" autocomplete="organization" placeholder="e.g. UrbanNest Living"></div>
+            <div class="field"><label for="rCategory">Business category</label><select id="rCategory"><option>Electronics</option><option>Fashion</option><option>Beauty</option><option>Home &amp; Living</option><option>Furniture</option><option>Groceries</option><option>Sports</option><option>Books &amp; Stationery</option><option>Other</option></select></div>
+          </div>
+          <div class="field"><label for="rName">Full name</label><input id="rName" autocomplete="name" placeholder="e.g. Aarav Sharma" required></div>
+          <div class="field"><label for="rEmail">Email</label><input id="rEmail" type="email" autocomplete="email" placeholder="you@example.com" required></div>
+          <div class="field"><label for="rPhone">Mobile number</label><input id="rPhone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile (for OTP login)" required></div>
+          <div class="field"><label for="rPass">Password</label><input id="rPass" type="password" autocomplete="new-password" placeholder="Minimum 8 characters" required><span class="hint">Use at least 8 characters. You can choose email+password or mobile OTP to sign in.</span></div>
+          <button class="btn gold" id="registerBtn" type="submit">Create account</button>
+          <p class="err" id="rMsg" role="alert"></p>
+        </form>
+        <p class="alt">Already registered? <a href="/login/">Sign in</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+const API = (window.QVANTO_API_BASE != null ? window.QVANTO_API_BASE : (location.protocol === 'https:' ? location.origin : 'http://localhost:8080'));
+const $ = id => document.getElementById(id);
+function cleanMobile(v){ let d = String(v || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('91')) d = d.slice(2); if (d.length === 11 && d.startsWith('0')) d = d.slice(1); return d; }
+function guestToken(){ try { return localStorage.getItem('qv_guest_token') || ''; } catch (e) { return ''; } }
+function safeNext(){ try { let n = new URLSearchParams(location.search).get('next') || '/'; if (!n.startsWith('/') || n.startsWith('//')) n = '/'; n = n.replace(/^\/#\/?/, '/').replace('/#', '/'); if (n.startsWith('/login') || n.startsWith('/register')) n = '/'; return n || '/'; } catch (e) { return '/'; } }
+async function api(path, opts = {}) {
+  let res;
+  const ctrl = new AbortController(); const timer = setTimeout(() => ctrl.abort(), 15000);
+  try { res = await fetch(API + path, { method: opts.method || 'GET', credentials: 'include', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }, body: opts.body ? JSON.stringify(opts.body) : undefined }); }
+  catch (e) { clearTimeout(timer); throw new Error(e && e.name === 'AbortError' ? 'Request timed out. Please try again.' : 'Cannot reach the Qvanto API. Please check that the backend is running.'); }
+  clearTimeout(timer);
+  const text = await res.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
+  if (!res.ok) { const raw = data && typeof data === 'object' ? (data.message || data.error) : data; const err = new Error(typeof raw === 'string' && raw ? raw : 'Request failed (' + res.status + ')'); err.status = res.status; throw err; }
+  return data;
+}
+function regError(msg, inputEl) {
+  const el = $('rMsg'); if (el) { el.textContent = msg || ''; el.setAttribute('role', 'alert'); }
+  document.querySelectorAll('[aria-invalid="true"]').forEach(x => x.removeAttribute('aria-invalid'));
+  if (inputEl) { inputEl.setAttribute('aria-invalid', 'true'); try { inputEl.focus(); } catch (e) {} }
+}
+function isVendorSelected(){ const v = document.querySelector('input[name="rRole"]:checked'); return !!(v && v.value === 'vendor'); }
+function toggleVendorFields(){ const box = $('vendorFields'); if (box) box.hidden = !isVendorSelected(); }
+async function submitRegister(e) {
+  e.preventDefault(); const msg = $('rMsg'); regError('', null);
+  const nameEl = $('rName'), emailEl = $('rEmail'), phoneEl = $('rPhone'), passEl = $('rPass');
+  const name = nameEl.value.trim(), email = emailEl.value.trim(), phone = cleanMobile(phoneEl.value), password = passEl.value;
+  const vendorRole = isVendorSelected();
+  const businessName = (($('rBusiness') || {}).value || '').trim();
+  const category = (($('rCategory') || {}).value || '').trim();
+  if (!name) { regError('Enter your full name.', nameEl); return; }
+  if (vendorRole && !businessName) { regError('Enter your business or store name.', $('rBusiness')); return; }
+  if (!/^\S+@\S+\.\S+$/.test(email)) { regError('Enter a valid email address.', emailEl); return; }
+  if (!/^[6-9]\d{9}$/.test(phone)) { regError('Enter a valid 10-digit Indian mobile number.', phoneEl); return; }
+  if (password.length < 8) { regError('Password must be at least 8 characters.', passEl); return; }
+  const body = { name, email, phone, password }; if (vendorRole) { body.role = 'vendor'; body.businessName = businessName; body.category = category || 'General'; }
+  const gt = guestToken(); if (gt) body.guestToken = gt;
+  try { const ref = new URLSearchParams(location.search).get('ref'); if (ref) body.ref = ref; } catch (e) {}
+  const btn = $('registerBtn'); btn.disabled = true; btn.textContent = vendorRole ? 'Submitting vendor application…' : 'Creating account…';
+  try {
+    const d = await api('/api/auth/register', { method: 'POST', body });
+    if (!d || !d.token || !d.user) throw new Error('Unexpected registration response');
+    localStorage.setItem('qv_token', d.token); localStorage.setItem('qv_user', JSON.stringify(d.user)); localStorage.removeItem('qv_refresh_token');
+    try { localStorage.removeItem('qv_guest_token'); } catch (e) {}
+    location.href = vendorRole ? '/vendor/' : safeNext();
+  } catch (e2) { regError(e2.message || 'Could not create account', passEl); btn.disabled = false; btn.textContent = 'Create account'; }
+}
+(function init() {
+  try {
+    const tok = localStorage.getItem('qv_token'); const usr = JSON.parse(localStorage.getItem('qv_user') || 'null');
+    if (tok && usr) {
+      $('registerBox').hidden = true; $('alreadyBox').hidden = false;
+      $('alreadyWho').textContent = 'Signed in as ' + (usr.name || usr.email || 'customer') + (usr.email ? ' · ' + usr.email : '') + '.';
+      $('continueBtn').href = safeNext();
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

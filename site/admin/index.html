@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171e">
+<meta name="robots" content="noindex,nofollow">
+<title>Qvanto Admin — Marketplace Control Center</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script src="/error-tracker.js" defer></script>
+<link rel="stylesheet" href="/admin/admin.css">
+<link rel="stylesheet" href="/panel-charts.css">
+</head>
+<body>
+<div id="loginView" class="login-shell" hidden>
+  <section class="login-visual" aria-label="Qvanto Admin">
+    <div class="login-brand">QVANTO<span>.</span> <em>ADMIN</em></div>
+    <div class="login-copy">
+      <span class="eyebrow">Marketplace Control Center</span>
+      <h1>Run the marketplace<br>with clarity.</h1>
+      <p>Monitor customers, vendors, orders, payments and platform health from one secure command center.</p>
+      <ul class="login-points">
+        <li><i aria-hidden="true">✓</i> Verified vendor and KYC governance</li>
+        <li><i aria-hidden="true">✓</i> Order, payment and ledger oversight</li>
+        <li><i aria-hidden="true">✓</i> Moderation, CMS, flags and audit trails</li>
+      </ul>
+    </div>
+    <div class="login-foot">Qvanto · Premium multi-vendor marketplace · India</div>
+  </section>
+  <section class="login-panel">
+    <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+      <div class="login-card-brand">QVANTO<small>.</small></div>
+      <h2>Administrator sign in</h2>
+      <p class="muted">Authorized administrators only. All sessions are audit logged.</p>
+      <div class="field">
+        <label for="adminEmail">Work email</label>
+        <input id="adminEmail" name="email" type="email" autocomplete="username" placeholder="admin@qvanto.com" required>
+      </div>
+      <div class="field">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+      </div>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <button id="loginBtn" class="btn primary lg full" type="submit">Sign in to Admin</button>
+      <div class="login-meta">
+        <span>Protected area · Admin panel</span>
+        <a href="/" target="_blank" rel="noopener">Open storefront ↗</a>
+      </div>
+    </form>
+  </section>
+</div>
+
+<div id="appView" class="app-shell" hidden>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileNav()"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Admin navigation"></aside>
+  <div class="main-shell">
+    <header id="topbar" class="topbar"></header>
+    <main id="content" class="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-stack" role="status" aria-live="polite"></div>
+<script src="/panel-charts.js" defer></script>
+<script src="/panel-export.js" defer></script>
+<script src="/admin/admin.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10171e">
+<meta name="robots" content="noindex,nofollow">
+<title>Qvanto Operations — Marketplace Command Desk</title>
+<link rel="icon" href="data:,">
+<script>try{var t=localStorage.getItem("qv_theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script src="/theme.js" defer></script>
+<script src="/error-tracker.js" defer></script>
+<link rel="stylesheet" href="/ops/ops.css">
+</head>
+<body>
+<div id="loginView" class="login-shell" hidden>
+  <section class="login-visual" aria-label="Qvanto Operations" style="background:linear-gradient(115deg,rgba(5,13,21,.94),rgba(10,20,31,.62)),url('/assets/img/hero/promo-banner.webp') center/cover">
+    <div class="login-brand">QVANTO<span>.</span> <em>OPERATIONS</em></div>
+    <div class="login-copy">
+      <span class="eyebrow">Operations Command Desk</span>
+      <h1>Keep every order<br>moving smoothly.</h1>
+      <p>Support, finance, logistics, warehouse, KYC, moderation and risk teams work from role-scoped operations workspaces.</p>
+      <ul class="login-points">
+        <li><i aria-hidden="true">✓</i> Role-specific access — only your workspace</li>
+        <li><i aria-hidden="true">✓</i> Live orders, shipments, inventory and payments</li>
+        <li><i aria-hidden="true">✓</i> Every admin action recorded in audit logs</li>
+      </ul>
+    </div>
+    <div class="login-foot">Qvanto · Premium multi-vendor marketplace · India</div>
+  </section>
+  <section class="login-panel">
+    <form id="loginForm" class="login-card" autocomplete="on" novalidate>
+      <div class="login-card-brand">QVANTO<small>.</small> <span style="font-size:10px;letter-spacing:.12em;color:var(--gold-dark);border:1px solid var(--line);border-radius:4px;padding:2px 5px;vertical-align:middle;margin-left:4px">OPS</span></div>
+      <h2>Operations sign in</h2>
+      <p class="muted">Authorized operations team members only. Workspaces are scoped to your role.</p>
+      <div class="field"><label for="opsEmail">Work email</label><input id="opsEmail" name="email" type="email" autocomplete="username" placeholder="support@qvanto.com" required></div>
+      <div class="field"><label for="opsPassword">Password</label><input id="opsPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></div>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <button id="loginBtn" class="btn primary lg full" type="submit">Sign in to Operations</button>
+      <div class="login-meta"><span>Protected operations area</span><a href="/" target="_blank" rel="noopener">Open storefront ↗</a></div>
+    </form>
+  </section>
+</div>
+
+<div id="appView" class="app-shell" hidden>
+  <div id="sidebarBackdrop" class="sidebar-backdrop" onclick="closeMobileNav()"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Operations navigation"></aside>
+  <div class="main-shell">
+    <header id="topbar" class="topbar"></header>
+    <main id="content" class="content" tabindex="-1"></main>
+  </div>
+</div>
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-stack" role="status" aria-live="polite"></div>
+<script src="/panel-charts.js" defer></script>
+<script src="/ops/ops.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+events { worker_connections 512; }
+http {
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+  access_log off;
+  client_body_temp_path /tmp/nginx-body;
+  proxy_temp_path /tmp/nginx-proxy;
+  fastcgi_temp_path /tmp/nginx-fastcgi;
+  uwsgi_temp_path /tmp/nginx-uwsgi;
+  scgi_temp_path /tmp/nginx-scgi;
+  sendfile on;
+  client_max_body_size 50m;
+  server_tokens off;
+  proxy_connect_timeout 5s;
+  proxy_read_timeout 120s;
+  proxy_send_timeout 120s;
+  map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+  gzip on;
+  gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+  server {
+    listen __PORT__;
+    server_name _;
+    root /opt/qvanto/site;
+    index index.html;
+
+    location = /api {
+      proxy_pass http://127.0.0.1:8080;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Host $http_host;
+      proxy_set_header X-Forwarded-Proto https;
+    }
+    location ^~ /api/ {
+      proxy_pass http://127.0.0.1:8080;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Host $http_host;
+      proxy_set_header X-Forwarded-Proto https;
+      proxy_http_version 1.1;
+      proxy_set_header Upgrade $http_upgrade;
+      proxy_set_header Connection $connection_upgrade;
+    }
+    location ^~ /r/ {
+      proxy_pass http://127.0.0.1:8080;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Host $http_host;
+      proxy_set_header X-Forwarded-Proto https;
+      add_header Cache-Control "no-store" always;
+    }
+    location = /actuator/health {
+      proxy_pass http://127.0.0.1:8080;
+      proxy_set_header Host $http_host;
+      proxy_set_header X-Forwarded-Proto https;
+    }
+    location /actuator/ { return 403; }
+
+    location ^~ /assets/ {
+      try_files $uri =404;
+      add_header Cache-Control "public, max-age=86400, immutable";
+      add_header X-Content-Type-Options "nosniff" always;
+    }
+    location / {
+      try_files $uri $uri/ @spa;
+    }
+    location @spa {
+      rewrite ^/admin(?:/.*)?$ /admin/index.html last;
+      rewrite ^/vendor(?:/.*)?$ /vendor/index.html last;
+      rewrite ^/ops(?:/.*)?$ /ops/index.html last;
+      rewrite ^ /index.html last;
+    }
+  }
+}
